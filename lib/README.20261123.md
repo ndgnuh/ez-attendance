@@ -1,0 +1,5 @@
+- intended:
+    - `pages`: this is where the GUI would go
+    - `features`: everything in the `features` is strictly non-gui
+    - `states`: app-level state + db watch: riverpod
+- page-level state: inherited model + stateful widget
