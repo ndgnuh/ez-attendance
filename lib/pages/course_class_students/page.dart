@@ -3,17 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_gutter/flutter_gutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/database_service.dart';
-
-final _studentListProvider = StreamProvider.family(
-  (ref, int courseClassId) async* {
-    final db = await ref.watch(databaseProvider.future);
-    final stmt = db.getClassStudentList(id: courseClassId);
-    await for (final studentList in stmt.watch()) {
-      yield studentList;
-    }
-  },
-);
+import 'view_model.dart';
 
 class CourseClassStudentList extends StatelessWidget {
   static const routeName = "/course-class/students/";
@@ -27,9 +17,12 @@ class CourseClassStudentList extends StatelessWidget {
       appBar: AppBar(
         title: Text("Danh sách lớp"),
       ),
-      body: Padding(
-        padding: EdgeInsets.all(context.gutter),
-        child: _StudentList(courseClassId: courseClassId),
+      body: StudentsOfClassPageScope(
+        courseClassId: courseClassId,
+        child: Padding(
+          padding: EdgeInsets.all(context.gutter),
+          child: _StudentList(courseClassId: courseClassId),
+        ),
       ),
     );
   }
@@ -42,7 +35,7 @@ class _StudentList extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final studentListAsync = ref.watch(_studentListProvider(courseClassId));
+    final studentListAsync = ref.watch(studentListProvider(courseClassId));
     switch (studentListAsync) {
       case AsyncLoading():
         return LinearProgressIndicator();
