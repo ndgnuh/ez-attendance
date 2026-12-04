@@ -148,6 +148,15 @@ class _SessionOptionsSheet extends ConsumerWidget {
             onChanged: (value) =>
                 _update(ref, SessionCompanion(isHomework: Value(value))),
           ),
+          ListTile(
+            leading: Icon(Symbols.edit_note),
+            title: Text("Tiến độ buổi học"),
+            onTap: () {
+              final router = AppRouter(context);
+              Navigator.pop(context);
+              router.toSessionProgressNote(sessionId);
+            },
+          ),
         ],
       ),
     );

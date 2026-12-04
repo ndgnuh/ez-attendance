@@ -4,6 +4,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../features/attendance/attendance.dart';
 import '../pages/course_class_students/page.dart';
+import '../pages/session_progress_note/page.dart';
 import '../features/composite_screens/composite_screens.dart';
 import '../features/course_class_management/course_class_management.dart';
 import '../features/gui/gui.dart';
@@ -67,6 +68,9 @@ class AppRouter {
       courseClassId: courseClassId,
     ),
   );
+
+  Future toSessionProgressNote(int sessionId) =>
+      simpleTo(SessionProgressNotePage(sessionId: sessionId));
 
   Future<void> toExportPage() => simpleTo(ExportSemesterAttendanceScreen());
 

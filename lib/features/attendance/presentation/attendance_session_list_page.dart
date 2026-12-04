@@ -11,7 +11,6 @@ import 'package:material_symbols_icons/symbols.dart';
 
 import 'providers.dart';
 import 'widgets/attendance_session_list_view.dart';
-import 'widgets/session_create_button.dart';
 
 class AttendanceSessionListPage extends StatelessWidget {
   final int courseClassId;
