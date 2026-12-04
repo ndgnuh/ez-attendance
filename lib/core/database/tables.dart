@@ -136,6 +136,9 @@ class Session extends Table {
   BoolColumn get ignoreAttendance => boolean().clientDefault(() => false)();
   BoolColumn get isHomework =>
       boolean().withDefault(const Constant(false)).clientDefault(() => false)();
+
+  TextColumn get progressNote =>
+      text().withDefault(const Constant("")).clientDefault(() => "")();
 }
 
 class Student extends Table {

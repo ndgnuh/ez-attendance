@@ -1409,6 +1409,19 @@ class $SessionTable extends Session with TableInfo<$SessionTable, SessionData> {
     defaultValue: const Constant(false),
     clientDefault: () => false,
   );
+  static const VerificationMeta _progressNoteMeta = const VerificationMeta(
+    'progressNote',
+  );
+  @override
+  late final GeneratedColumn<String> progressNote = GeneratedColumn<String>(
+    'progress_note',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(""),
+    clientDefault: () => "",
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -1417,6 +1430,7 @@ class $SessionTable extends Session with TableInfo<$SessionTable, SessionData> {
     endTime,
     ignoreAttendance,
     isHomework,
+    progressNote,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1475,6 +1489,15 @@ class $SessionTable extends Session with TableInfo<$SessionTable, SessionData> {
         isHomework.isAcceptableOrUnknown(data['is_homework']!, _isHomeworkMeta),
       );
     }
+    if (data.containsKey('progress_note')) {
+      context.handle(
+        _progressNoteMeta,
+        progressNote.isAcceptableOrUnknown(
+          data['progress_note']!,
+          _progressNoteMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -1514,6 +1537,11 @@ class $SessionTable extends Session with TableInfo<$SessionTable, SessionData> {
             DriftSqlType.bool,
             data['${effectivePrefix}is_homework'],
           )!,
+      progressNote:
+          attachedDatabase.typeMapping.read(
+            DriftSqlType.string,
+            data['${effectivePrefix}progress_note'],
+          )!,
     );
   }
 
@@ -1530,6 +1558,7 @@ class SessionData extends DataClass implements Insertable<SessionData> {
   final DateTime endTime;
   final bool ignoreAttendance;
   final bool isHomework;
+  final String progressNote;
   const SessionData({
     required this.id,
     required this.courseClassId,
@@ -1537,6 +1566,7 @@ class SessionData extends DataClass implements Insertable<SessionData> {
     required this.endTime,
     required this.ignoreAttendance,
     required this.isHomework,
+    required this.progressNote,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1547,6 +1577,7 @@ class SessionData extends DataClass implements Insertable<SessionData> {
     map['end_time'] = Variable<DateTime>(endTime);
     map['ignore_attendance'] = Variable<bool>(ignoreAttendance);
     map['is_homework'] = Variable<bool>(isHomework);
+    map['progress_note'] = Variable<String>(progressNote);
     return map;
   }
 
@@ -1558,6 +1589,7 @@ class SessionData extends DataClass implements Insertable<SessionData> {
       endTime: Value(endTime),
       ignoreAttendance: Value(ignoreAttendance),
       isHomework: Value(isHomework),
+      progressNote: Value(progressNote),
     );
   }
 
@@ -1573,6 +1605,7 @@ class SessionData extends DataClass implements Insertable<SessionData> {
       endTime: serializer.fromJson<DateTime>(json['endTime']),
       ignoreAttendance: serializer.fromJson<bool>(json['ignoreAttendance']),
       isHomework: serializer.fromJson<bool>(json['isHomework']),
+      progressNote: serializer.fromJson<String>(json['progressNote']),
     );
   }
   @override
@@ -1585,6 +1618,7 @@ class SessionData extends DataClass implements Insertable<SessionData> {
       'endTime': serializer.toJson<DateTime>(endTime),
       'ignoreAttendance': serializer.toJson<bool>(ignoreAttendance),
       'isHomework': serializer.toJson<bool>(isHomework),
+      'progressNote': serializer.toJson<String>(progressNote),
     };
   }
 
@@ -1595,6 +1629,7 @@ class SessionData extends DataClass implements Insertable<SessionData> {
     DateTime? endTime,
     bool? ignoreAttendance,
     bool? isHomework,
+    String? progressNote,
   }) => SessionData(
     id: id ?? this.id,
     courseClassId: courseClassId ?? this.courseClassId,
@@ -1602,6 +1637,7 @@ class SessionData extends DataClass implements Insertable<SessionData> {
     endTime: endTime ?? this.endTime,
     ignoreAttendance: ignoreAttendance ?? this.ignoreAttendance,
     isHomework: isHomework ?? this.isHomework,
+    progressNote: progressNote ?? this.progressNote,
   );
   SessionData copyWithCompanion(SessionCompanion data) {
     return SessionData(
@@ -1618,6 +1654,10 @@ class SessionData extends DataClass implements Insertable<SessionData> {
               : this.ignoreAttendance,
       isHomework:
           data.isHomework.present ? data.isHomework.value : this.isHomework,
+      progressNote:
+          data.progressNote.present
+              ? data.progressNote.value
+              : this.progressNote,
     );
   }
 
@@ -1629,7 +1669,8 @@ class SessionData extends DataClass implements Insertable<SessionData> {
           ..write('startTime: $startTime, ')
           ..write('endTime: $endTime, ')
           ..write('ignoreAttendance: $ignoreAttendance, ')
-          ..write('isHomework: $isHomework')
+          ..write('isHomework: $isHomework, ')
+          ..write('progressNote: $progressNote')
           ..write(')'))
         .toString();
   }
@@ -1642,6 +1683,7 @@ class SessionData extends DataClass implements Insertable<SessionData> {
     endTime,
     ignoreAttendance,
     isHomework,
+    progressNote,
   );
   @override
   bool operator ==(Object other) =>
@@ -1652,7 +1694,8 @@ class SessionData extends DataClass implements Insertable<SessionData> {
           other.startTime == this.startTime &&
           other.endTime == this.endTime &&
           other.ignoreAttendance == this.ignoreAttendance &&
-          other.isHomework == this.isHomework);
+          other.isHomework == this.isHomework &&
+          other.progressNote == this.progressNote);
 }
 
 class SessionCompanion extends UpdateCompanion<SessionData> {
@@ -1662,6 +1705,7 @@ class SessionCompanion extends UpdateCompanion<SessionData> {
   final Value<DateTime> endTime;
   final Value<bool> ignoreAttendance;
   final Value<bool> isHomework;
+  final Value<String> progressNote;
   const SessionCompanion({
     this.id = const Value.absent(),
     this.courseClassId = const Value.absent(),
@@ -1669,6 +1713,7 @@ class SessionCompanion extends UpdateCompanion<SessionData> {
     this.endTime = const Value.absent(),
     this.ignoreAttendance = const Value.absent(),
     this.isHomework = const Value.absent(),
+    this.progressNote = const Value.absent(),
   });
   SessionCompanion.insert({
     this.id = const Value.absent(),
@@ -1677,6 +1722,7 @@ class SessionCompanion extends UpdateCompanion<SessionData> {
     required DateTime endTime,
     this.ignoreAttendance = const Value.absent(),
     this.isHomework = const Value.absent(),
+    this.progressNote = const Value.absent(),
   }) : courseClassId = Value(courseClassId),
        startTime = Value(startTime),
        endTime = Value(endTime);
@@ -1687,6 +1733,7 @@ class SessionCompanion extends UpdateCompanion<SessionData> {
     Expression<DateTime>? endTime,
     Expression<bool>? ignoreAttendance,
     Expression<bool>? isHomework,
+    Expression<String>? progressNote,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -1695,6 +1742,7 @@ class SessionCompanion extends UpdateCompanion<SessionData> {
       if (endTime != null) 'end_time': endTime,
       if (ignoreAttendance != null) 'ignore_attendance': ignoreAttendance,
       if (isHomework != null) 'is_homework': isHomework,
+      if (progressNote != null) 'progress_note': progressNote,
     });
   }
 
@@ -1705,6 +1753,7 @@ class SessionCompanion extends UpdateCompanion<SessionData> {
     Value<DateTime>? endTime,
     Value<bool>? ignoreAttendance,
     Value<bool>? isHomework,
+    Value<String>? progressNote,
   }) {
     return SessionCompanion(
       id: id ?? this.id,
@@ -1713,6 +1762,7 @@ class SessionCompanion extends UpdateCompanion<SessionData> {
       endTime: endTime ?? this.endTime,
       ignoreAttendance: ignoreAttendance ?? this.ignoreAttendance,
       isHomework: isHomework ?? this.isHomework,
+      progressNote: progressNote ?? this.progressNote,
     );
   }
 
@@ -1737,6 +1787,9 @@ class SessionCompanion extends UpdateCompanion<SessionData> {
     if (isHomework.present) {
       map['is_homework'] = Variable<bool>(isHomework.value);
     }
+    if (progressNote.present) {
+      map['progress_note'] = Variable<String>(progressNote.value);
+    }
     return map;
   }
 
@@ -1748,7 +1801,8 @@ class SessionCompanion extends UpdateCompanion<SessionData> {
           ..write('startTime: $startTime, ')
           ..write('endTime: $endTime, ')
           ..write('ignoreAttendance: $ignoreAttendance, ')
-          ..write('isHomework: $isHomework')
+          ..write('isHomework: $isHomework, ')
+          ..write('progressNote: $progressNote')
           ..write(')'))
         .toString();
   }
@@ -2981,10 +3035,11 @@ class $$CourseTableTableManager
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (courseClassRefs)
-                    await $_getPrefetchedData<
+                    await $_getPrefetchedDataByColumns<
                       CourseData,
                       $CourseTable,
-                      CourseClassData
+                      CourseClassData,
+                      $CourseClassTable
                     >(
                       currentTable: table,
                       referencedTable: $$CourseTableReferences
@@ -2996,10 +3051,8 @@ class $$CourseTableTableManager
                                 table,
                                 p0,
                               ).courseClassRefs,
-                      referencedItemsForCurrentItem:
-                          (item, referencedItems) => referencedItems.where(
-                            (e) => e.courseId == item.id,
-                          ),
+                      currentColumn: 'id',
+                      referencedColumn: 'course_id',
                       typedResults: items,
                     ),
                 ];
@@ -3411,10 +3464,11 @@ class $$SemesterTableTableManager
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (courseClassRefs)
-                    await $_getPrefetchedData<
+                    await $_getPrefetchedDataByColumns<
                       SemesterData,
                       $SemesterTable,
-                      CourseClassData
+                      CourseClassData,
+                      $CourseClassTable
                     >(
                       currentTable: table,
                       referencedTable: $$SemesterTableReferences
@@ -3426,10 +3480,8 @@ class $$SemesterTableTableManager
                                 table,
                                 p0,
                               ).courseClassRefs,
-                      referencedItemsForCurrentItem:
-                          (item, referencedItems) => referencedItems.where(
-                            (e) => e.semesterId == item.id,
-                          ),
+                      currentColumn: 'id',
+                      referencedColumn: 'semester_id',
                       typedResults: items,
                     ),
                 ];
@@ -4222,10 +4274,11 @@ class $$CourseClassTableTableManager
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (sessionRefs)
-                    await $_getPrefetchedData<
+                    await $_getPrefetchedDataByColumns<
                       CourseClassData,
                       $CourseClassTable,
-                      SessionData
+                      SessionData,
+                      $SessionTable
                     >(
                       currentTable: table,
                       referencedTable: $$CourseClassTableReferences
@@ -4237,17 +4290,16 @@ class $$CourseClassTableTableManager
                                 table,
                                 p0,
                               ).sessionRefs,
-                      referencedItemsForCurrentItem:
-                          (item, referencedItems) => referencedItems.where(
-                            (e) => e.courseClassId == item.id,
-                          ),
+                      currentColumn: 'id',
+                      referencedColumn: 'course_class_id',
                       typedResults: items,
                     ),
                   if (registrationRefs)
-                    await $_getPrefetchedData<
+                    await $_getPrefetchedDataByColumns<
                       CourseClassData,
                       $CourseClassTable,
-                      RegistrationData
+                      RegistrationData,
+                      $RegistrationTable
                     >(
                       currentTable: table,
                       referencedTable: $$CourseClassTableReferences
@@ -4259,10 +4311,8 @@ class $$CourseClassTableTableManager
                                 table,
                                 p0,
                               ).registrationRefs,
-                      referencedItemsForCurrentItem:
-                          (item, referencedItems) => referencedItems.where(
-                            (e) => e.courseClassId == item.id,
-                          ),
+                      currentColumn: 'id',
+                      referencedColumn: 'course_class_id',
                       typedResults: items,
                     ),
                 ];
@@ -4302,6 +4352,7 @@ typedef $$SessionTableCreateCompanionBuilder =
       required DateTime endTime,
       Value<bool> ignoreAttendance,
       Value<bool> isHomework,
+      Value<String> progressNote,
     });
 typedef $$SessionTableUpdateCompanionBuilder =
     SessionCompanion Function({
@@ -4311,6 +4362,7 @@ typedef $$SessionTableUpdateCompanionBuilder =
       Value<DateTime> endTime,
       Value<bool> ignoreAttendance,
       Value<bool> isHomework,
+      Value<String> progressNote,
     });
 
 final class $$SessionTableReferences
@@ -4384,6 +4436,11 @@ class $$SessionTableFilterComposer
 
   ColumnFilters<bool> get isHomework => $composableBuilder(
     column: $table.isHomework,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get progressNote => $composableBuilder(
+    column: $table.progressNote,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -4470,6 +4527,11 @@ class $$SessionTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get progressNote => $composableBuilder(
+    column: $table.progressNote,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$CourseClassTableOrderingComposer get courseClassId {
     final $$CourseClassTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -4519,6 +4581,11 @@ class $$SessionTableAnnotationComposer
 
   GeneratedColumn<bool> get isHomework => $composableBuilder(
     column: $table.isHomework,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get progressNote => $composableBuilder(
+    column: $table.progressNote,
     builder: (column) => column,
   );
 
@@ -4605,6 +4672,7 @@ class $$SessionTableTableManager
                 Value<DateTime> endTime = const Value.absent(),
                 Value<bool> ignoreAttendance = const Value.absent(),
                 Value<bool> isHomework = const Value.absent(),
+                Value<String> progressNote = const Value.absent(),
               }) => SessionCompanion(
                 id: id,
                 courseClassId: courseClassId,
@@ -4612,6 +4680,7 @@ class $$SessionTableTableManager
                 endTime: endTime,
                 ignoreAttendance: ignoreAttendance,
                 isHomework: isHomework,
+                progressNote: progressNote,
               ),
           createCompanionCallback:
               ({
@@ -4621,6 +4690,7 @@ class $$SessionTableTableManager
                 required DateTime endTime,
                 Value<bool> ignoreAttendance = const Value.absent(),
                 Value<bool> isHomework = const Value.absent(),
+                Value<String> progressNote = const Value.absent(),
               }) => SessionCompanion.insert(
                 id: id,
                 courseClassId: courseClassId,
@@ -4628,6 +4698,7 @@ class $$SessionTableTableManager
                 endTime: endTime,
                 ignoreAttendance: ignoreAttendance,
                 isHomework: isHomework,
+                progressNote: progressNote,
               ),
           withReferenceMapper:
               (p0) =>
@@ -4681,10 +4752,11 @@ class $$SessionTableTableManager
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (attendanceRefs)
-                    await $_getPrefetchedData<
+                    await $_getPrefetchedDataByColumns<
                       SessionData,
                       $SessionTable,
-                      AttendanceData
+                      AttendanceData,
+                      $AttendanceTable
                     >(
                       currentTable: table,
                       referencedTable: $$SessionTableReferences
@@ -4696,10 +4768,8 @@ class $$SessionTableTableManager
                                 table,
                                 p0,
                               ).attendanceRefs,
-                      referencedItemsForCurrentItem:
-                          (item, referencedItems) => referencedItems.where(
-                            (e) => e.sessionId == item.id,
-                          ),
+                      currentColumn: 'id',
+                      referencedColumn: 'session_id',
                       typedResults: items,
                     ),
                 ];
@@ -5049,10 +5119,11 @@ class $$StudentTableTableManager
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (attendanceRefs)
-                    await $_getPrefetchedData<
+                    await $_getPrefetchedDataByColumns<
                       StudentData,
                       $StudentTable,
-                      AttendanceData
+                      AttendanceData,
+                      $AttendanceTable
                     >(
                       currentTable: table,
                       referencedTable: $$StudentTableReferences
@@ -5064,17 +5135,16 @@ class $$StudentTableTableManager
                                 table,
                                 p0,
                               ).attendanceRefs,
-                      referencedItemsForCurrentItem:
-                          (item, referencedItems) => referencedItems.where(
-                            (e) => e.studentId == item.id,
-                          ),
+                      currentColumn: 'id',
+                      referencedColumn: 'student_id',
                       typedResults: items,
                     ),
                   if (registrationRefs)
-                    await $_getPrefetchedData<
+                    await $_getPrefetchedDataByColumns<
                       StudentData,
                       $StudentTable,
-                      RegistrationData
+                      RegistrationData,
+                      $RegistrationTable
                     >(
                       currentTable: table,
                       referencedTable: $$StudentTableReferences
@@ -5086,10 +5156,8 @@ class $$StudentTableTableManager
                                 table,
                                 p0,
                               ).registrationRefs,
-                      referencedItemsForCurrentItem:
-                          (item, referencedItems) => referencedItems.where(
-                            (e) => e.studentId == item.id,
-                          ),
+                      currentColumn: 'id',
+                      referencedColumn: 'student_id',
                       typedResults: items,
                     ),
                 ];

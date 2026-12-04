@@ -162,6 +162,12 @@ class AppDatabase extends _$AppDatabase {
         from5To6: (migrator, schema) async {
           await migrator.addColumn(schema.session, schema.session.isHomework);
         },
+
+        /// Version 7:
+        /// Add progress_note to the session
+        from6To7: (migrator, schema) async {
+          await migrator.addColumn(schema.session, schema.session.progressNote);
+        },
       ),
       beforeOpen: (details) async {
         if (details.hadUpgrade || details.wasCreated) {
@@ -177,7 +183,7 @@ class AppDatabase extends _$AppDatabase {
   }
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   SimpleSelectStatement<Course, CourseData> searchCourse({
     String? id,
