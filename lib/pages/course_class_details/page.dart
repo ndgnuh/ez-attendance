@@ -1,17 +1,13 @@
 import 'package:flutter_gutter/flutter_gutter.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/router.dart';
 import '../../design.dart';
-import '../../core/database/classes_dao.dart';
-import '../../core/database_service.dart';
-import '../../features/course_class_management/domain/models.dart';
-import '../../features/course_class_management/presentation/period_tile.dart';
-import '../../features/course_class_management/presentation/widgets/day_of_week_tile.dart';
+import 'widgets.dart';
 import '../../features/course_class_management/presentation/widgets/export_button.dart';
-import '../../features/course_class_management/presentation/widgets/location_edit_tile.dart';
+import 'page_model.dart';
+import 'page_scope.dart';
 
 class CourseClassDeleteButton extends StatelessWidget {
   final Function(BuildContext, VoidCallback) builder;
@@ -27,6 +23,8 @@ class CourseClassDeleteButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final navigator = Navigator.of(context);
     callback() async {
+      final scope = CourseClassDetailsPageScope.of(context);
+
       // Last confirmation
       final ok = await showDialog(
         context: context,
@@ -54,9 +52,7 @@ class CourseClassDeleteButton extends StatelessWidget {
         return;
       }
 
-      final ref = ProviderScope.containerOf(context);
-      final db = await ref.read(databaseProvider.future);
-      await db.deleteCourseClass(courseClassId);
+      await scope.deleteCourseClass();
       navigator.pop();
     }
 
@@ -80,8 +76,11 @@ class CourseClassDetailsPage extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Thông tin lớp'),
       ),
-      body: SingleChildScrollView(
-        child: _GeneralInfoTab(id: id),
+      body: CourseClassDetailsPageScope(
+        courseClassId: id,
+        child: SingleChildScrollView(
+          child: _GeneralInfoTab(id: id),
+        ),
       ),
       // body: TabBarView(
       //   children: [
@@ -94,42 +93,30 @@ class CourseClassDetailsPage extends StatelessWidget {
   }
 }
 
-class _GeneralInfoTab extends ConsumerWidget {
+class _GeneralInfoTab extends StatelessWidget {
   final int id;
   const _GeneralInfoTab({required this.id});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final modelAsync = ref.watch(
-      CourseClassViewModel.provider(id),
-    );
-    switch (modelAsync) {
-      case AsyncLoading():
-        return const Center(child: CircularProgressIndicator());
-      case AsyncError(:final error, :final stackTrace):
-        return Center(child: ErrorWidget(error));
-      default:
-    }
-
-    final model = modelAsync.value;
-    final course = model?.course;
-    final semester = model?.semester;
-    final courseClass = model?.courseClass;
+  Widget build(BuildContext context) {
+    final classCode = CourseClassDetailsModel.classCodeOf(context);
+    final course = CourseClassDetailsModel.courseOf(context);
+    final semester = CourseClassDetailsModel.semesterOf(context);
 
     final router = AppRouter(context);
 
     final generalInfo = [
       ListTile(
         title: Text("Mã lớp"),
-        subtitle: Text(courseClass!.classCode),
+        subtitle: Text(classCode),
       ),
       ListTile(
         title: Text("Học phần"),
-        subtitle: Text('${course?.id} - ${course?.name}'),
+        subtitle: Text('${course.id} - ${course.name}'),
       ),
       ListTile(
         title: Text("Học kỳ"),
-        subtitle: Text('${semester?.name}'),
+        subtitle: Text(semester.name),
       ),
       ListTile(
         title: Text("Danh sách lớp"),
@@ -157,10 +144,10 @@ class _GeneralInfoTab extends ConsumerWidget {
     ];
 
     final scheduleInfo = [
-      LocationEditTile(courseClassId: id),
-      DayOfWeekTile(courseClassId: id),
-      PeriodTile(classId: id, isStartPeriod: true),
-      PeriodTile(classId: id, isStartPeriod: false),
+      LocationEditTile(),
+      DayOfWeekTile(),
+      PeriodTile(isStartPeriod: true),
+      PeriodTile(isStartPeriod: false),
     ];
 
     final dangerZone = [
