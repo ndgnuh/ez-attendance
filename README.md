@@ -6,6 +6,7 @@
 
 - v1.5:
     - new layout for class details
+    - Save, share and delete a class from the ⋮ menu on the class details page
     - Set contribution for multiple students at once
     - Better session management, with a day picker when adding sessions
     - Sessions can be added without attendance data
