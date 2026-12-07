@@ -3,14 +3,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/router.dart';
-import '../../../design.dart';
-import '../domain/dao.dart';
-import '../domain/models.dart';
-import 'period_tile.dart';
-import 'widgets/day_of_week_tile.dart';
-import 'widgets/export_button.dart';
-import 'widgets/location_edit_tile.dart';
+import '../../core/router.dart';
+import '../../design.dart';
+import '../../core/database/classes_dao.dart';
+import '../../core/database_service.dart';
+import '../../features/course_class_management/domain/models.dart';
+import '../../features/course_class_management/presentation/period_tile.dart';
+import '../../features/course_class_management/presentation/widgets/day_of_week_tile.dart';
+import '../../features/course_class_management/presentation/widgets/export_button.dart';
+import '../../features/course_class_management/presentation/widgets/location_edit_tile.dart';
 
 class CourseClassDeleteButton extends StatelessWidget {
   final Function(BuildContext, VoidCallback) builder;
@@ -54,10 +55,8 @@ class CourseClassDeleteButton extends StatelessWidget {
       }
 
       final ref = ProviderScope.containerOf(context);
-      final service = await ref.read(
-        CourseClassManagementService.provider.future,
-      );
-      await service.deleteCourseClass(courseClassId);
+      final db = await ref.read(databaseProvider.future);
+      await db.deleteCourseClass(courseClassId);
       navigator.pop();
     }
 

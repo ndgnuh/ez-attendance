@@ -8,7 +8,6 @@ import 'dart:isolate';
 import 'dart:math' as math;
 
 import 'package:archive/archive.dart';
-import 'dao.dart';
 import 'package:drift/drift.dart';
 import 'package:excel/excel.dart';
 import 'package:intl/intl.dart';
@@ -16,6 +15,7 @@ import 'package:riverpod/riverpod.dart';
 
 import '../../../core/enums.dart';
 import '../../attendance/domain/dao.dart';
+import '../../../states/course_classes.dart';
 
 /// Provide the exported xlsx file for the course-class's attendance data
 final classAttendanceXlsxProvider = FutureProvider.family(
@@ -29,15 +29,6 @@ final classAttendanceXlsxProvider = FutureProvider.family(
     return NamedFile(name: name, bytes: bytes, extension: "xlsx");
   },
 );
-
-final classIdsBySemesterProvider = StreamProvider.family((
-  ref,
-  int semesterId,
-) async* {
-  final db = await ref.watch(databaseProvider.future);
-  final repo = CourseClassRepository(db: db);
-  yield* repo.watchClassIdsBySemester(semesterId: semesterId);
-});
 
 /// Provide exported xlsx file for the whole semesters
 final semesterAttendanceXlsxProvider = FutureProvider.family(

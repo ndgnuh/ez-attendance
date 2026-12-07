@@ -3,7 +3,7 @@ import 'dart:typed_data';
 import 'package:excel/excel.dart';
 
 import '../../../shared/utilities.dart';
-import 'models.dart';
+import '../../../types.dart';
 
 const _columns = (
   semester: "Học kỳ",

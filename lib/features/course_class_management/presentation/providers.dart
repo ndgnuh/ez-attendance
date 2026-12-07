@@ -3,27 +3,7 @@ import 'package:riverpod/riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/database_service.dart';
-import '../domain/dao.dart';
-import '../domain/models.dart';
-
-final courseClassRepositoryProvider = FutureProvider((ref) async {
-  final db = await ref.watch(databaseProvider.future);
-  return CourseClassRepository(db: db);
-});
-
-/// Provides the course classes of selected semester
-final courseClassesProvider = StreamProvider((ref) async* {
-  final repo = await ref.watch(courseClassRepositoryProvider.future);
-  final semester = ref.watch(SemesterNotifier.provider);
-  yield* repo.watchCourseClassData(semester: semester);
-});
-
-final courseClassPeriodsProvider = StreamProvider.family(
-  (ref, int classId) async* {
-    final repo = await ref.watch(courseClassRepositoryProvider.future);
-    yield* repo.watchClassPeriods(classId);
-  },
-);
+import '../../../types.dart';
 
 class SemesterNotifier extends Notifier<SemesterData?> {
   static final provider = NotifierProvider(

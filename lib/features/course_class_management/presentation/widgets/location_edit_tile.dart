@@ -4,15 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../../shared/dialogs.dart';
-import '../providers.dart';
-
-/// Providers
-final _locationProvider = StreamProvider.family(
-  (ref, int courseClassId) async* {
-    final repo = await ref.watch(courseClassRepositoryProvider.future);
-    yield* repo.watchClassLocation(courseClassId);
-  },
-);
+import '../../../../core/database_service.dart';
+import '../../../../states/course_classes.dart';
 
 /// Show and edit the class room (location) of a class
 class LocationEditTile extends ConsumerWidget {
@@ -23,7 +16,7 @@ class LocationEditTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final provider = _locationProvider(courseClassId);
+    final provider = classLocationProvider(courseClassId);
     final locationAsync = ref.watch(provider);
     switch (locationAsync) {
       case AsyncLoading():
@@ -52,8 +45,8 @@ class LocationEditTile extends ConsumerWidget {
               initialValue: location ?? "",
             );
             if (null == newLocation) return;
-            final repo = await ref.read(courseClassRepositoryProvider.future);
-            await repo.updateClassLocation(
+            final db = await ref.read(databaseProvider.future);
+            await db.updateClassLocation(
               courseClassId: courseClassId,
               newLocation: newLocation,
             );

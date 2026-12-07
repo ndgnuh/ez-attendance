@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../features/attendance/attendance.dart';
+import '../pages/course_class_details/page.dart';
 import '../pages/course_class_students/page.dart';
 import '../pages/session_progress_note/page.dart';
 import '../features/composite_screens/composite_screens.dart';

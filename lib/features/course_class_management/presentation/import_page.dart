@@ -5,10 +5,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_gutter/flutter_gutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../domain/dao.dart';
+import '../../../core/database/classes_dao.dart';
+import '../../../core/database_service.dart';
 import '../domain/import_logic_qldt.dart';
 import '../domain/import_logic_sohoa.dart';
 import '../domain/models.dart';
+import '../../../types.dart';
 import './providers.dart';
 import 'widgets/import_preview.dart';
 import 'widgets/semester_searcher.dart';
@@ -139,8 +141,8 @@ class _SaveButton extends ConsumerWidget {
     final messenger = ScaffoldMessenger.of(context);
 
     onPressed() async {
-      final sv = await ref.watch(CourseClassManagementService.provider.future);
-      await sv.importCourseClass(data: importedData!, semester: semester!);
+      final db = await ref.read(databaseProvider.future);
+      await db.importCourseClass(data: importedData!, semester: semester!);
       messenger.showSnackBar(SnackBar(content: Text("Nhập thành công")));
       ref.read(ImportDataNotifier.instance).clear();
     }

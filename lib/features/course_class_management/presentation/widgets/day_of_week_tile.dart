@@ -5,15 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../../shared/dialogs.dart';
-import '../providers.dart';
-
-/// Day of week provider
-final _dowProvider = StreamProvider.family(
-  (ref, int courseClassId) async* {
-    final repo = await ref.watch(courseClassRepositoryProvider.future);
-    yield* repo.watchClassDayOfWeek(courseClassId);
-  },
-);
+import '../../../../core/database_service.dart';
+import '../../../../states/course_classes.dart';
 
 /// Show and edit the class room (location) of a class
 class DayOfWeekTile extends ConsumerWidget {
@@ -25,7 +18,7 @@ class DayOfWeekTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final provider = _dowProvider(courseClassId);
+    final provider = classDayOfWeekProvider(courseClassId);
     final infoAsync = ref.watch(provider);
     switch (infoAsync) {
       case AsyncLoading():
@@ -57,8 +50,8 @@ class DayOfWeekTile extends ConsumerWidget {
               },
             );
             if (null == newValue) return;
-            final repo = await ref.read(courseClassRepositoryProvider.future);
-            await repo.updateClassSchedule(
+            final db = await ref.read(databaseProvider.future);
+            await db.updateClassSchedule(
               courseClassId: courseClassId,
               dayOfWeek: newValue,
             );

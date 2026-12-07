@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/database_service.dart';
 import '../../../shared/dialogs.dart';
-import 'providers.dart';
+import '../../../states/course_classes.dart';
 
 class PeriodTile extends ConsumerWidget {
   final int classId;
@@ -66,14 +66,12 @@ class PeriodTile extends ConsumerWidget {
               titleText: titleText,
             );
 
-            final repo = await ref.read(
-              courseClassRepositoryProvider.future,
-            );
+            final db = await ref.read(databaseProvider.future);
 
             if (isStartPeriod) {
-              repo.updateClassPeriods(classId: classId, startPeriod: newValue);
+              db.updateClassPeriods(classId: classId, startPeriod: newValue);
             } else {
-              repo.updateClassPeriods(classId: classId, endPeriod: newValue);
+              db.updateClassPeriods(classId: classId, endPeriod: newValue);
             }
           },
         );

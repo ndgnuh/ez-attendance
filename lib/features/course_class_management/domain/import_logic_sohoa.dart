@@ -2,7 +2,7 @@ import 'dart:typed_data';
 
 import 'package:excel/excel.dart';
 
-import 'models.dart';
+import '../../../types.dart';
 
 const _columns = (
   studentId: 1,

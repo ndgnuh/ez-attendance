@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../shared/widgets/error_view.dart';
 import '../../domain/models.dart';
-import '../providers.dart';
+import '../../../../states/course_classes.dart';
 
 class CourseClassListView extends ConsumerWidget {
   const CourseClassListView({super.key});
