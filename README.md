@@ -5,6 +5,7 @@
 ## Change log
 
 - v1.5:
+    - new layout for class details
     - Set contribution for multiple students at once
     - Better session management, with a day picker when adding sessions
     - Sessions can be added without attendance data

@@ -88,13 +88,16 @@ class CourseClassDetailsPageScopeState
   /// Asks where to save the attendance file of the course class, then saves
   /// it there.
   Future<void> saveAttendanceFile() async {
+    print(13);
     final file = await ref.read(
       classAttendanceXlsxProvider(widget.courseClassId).future,
     );
+    print(13);
     await FilePicker.saveFile(
       bytes: file.bytes,
       fileName: file.path,
     );
+    print(13);
   }
 
   /// Shares the attendance file of the course class.

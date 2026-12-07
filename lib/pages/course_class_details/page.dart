@@ -34,15 +34,15 @@ class CourseClassDetailsPage extends StatelessWidget {
                 children: [
                   Expanded(
                     child: NavigationCard(
-                      icon: Symbols.group,
+                      icon: Symbols.patient_list,
                       label: "Danh sách lớp",
                       onTap: () => router.toCourseClassStudentList(id),
                     ),
                   ),
                   Expanded(
                     child: NavigationCard(
-                      icon: Symbols.how_to_reg,
-                      label: "Điểm danh",
+                      icon: Symbols.co_present,
+                      label: "Buổi học",
                       onTap: () => router.toAttendanceSessionListPage(id),
                     ),
                   ),
