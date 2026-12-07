@@ -1,3 +1,4 @@
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/database_service.dart';
@@ -99,6 +100,23 @@ class LocationEditTile extends StatelessWidget {
         if (null == newLocation) return;
         await scope.updateLocation(newLocation);
       },
+    );
+  }
+}
+
+/// Shows the latest progress note of the course class.
+class LatestNoteTile extends StatelessWidget {
+  static const title = Text("Tiến độ hiện tại");
+
+  const LatestNoteTile({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final latestNote = CourseClassDetailsModel.latestNoteOf(context);
+    return ListTile(
+      title: title,
+      subtitle: Text(latestNote ?? "Chưa có"),
+      trailing: Icon(Symbols.schedule),
     );
   }
 }

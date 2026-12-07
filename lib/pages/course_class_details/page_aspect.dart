@@ -20,4 +20,7 @@ enum CourseClassDetailsAspect {
 
   /// The semester of the course class.
   semester,
+
+  /// The latest progress note of the course class.
+  latestNote,
 }

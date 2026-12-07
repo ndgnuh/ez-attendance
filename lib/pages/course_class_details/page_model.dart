@@ -25,6 +25,10 @@ class CourseClassDetailsModel extends InheritedModel<CourseClassDetailsAspect> {
   /// The end period of [courseClass], `null` if it is not set.
   final PeriodData? endPeriod;
 
+  /// The latest non-empty progress note of [courseClass], `null` if no
+  /// session has a note.
+  final String? latestNote;
+
   const CourseClassDetailsModel({
     super.key,
     required this.courseClass,
@@ -32,6 +36,7 @@ class CourseClassDetailsModel extends InheritedModel<CourseClassDetailsAspect> {
     required this.semester,
     required this.startPeriod,
     required this.endPeriod,
+    required this.latestNote,
     required super.child,
   });
 
@@ -91,6 +96,15 @@ class CourseClassDetailsModel extends InheritedModel<CourseClassDetailsAspect> {
     return of(context, aspect: CourseClassDetailsAspect.endPeriod).endPeriod;
   }
 
+  /// Returns the latest progress note, or `null` if no session has a note,
+  /// and makes [context] depend on [CourseClassDetailsAspect.latestNote].
+  static String? latestNoteOf(BuildContext context) {
+    return of(
+      context,
+      aspect: CourseClassDetailsAspect.latestNote,
+    ).latestNote;
+  }
+
   /// Returns the course and makes [context] depend on
   /// [CourseClassDetailsAspect.course].
   static CourseData courseOf(BuildContext context) {
@@ -109,7 +123,8 @@ class CourseClassDetailsModel extends InheritedModel<CourseClassDetailsAspect> {
         course != oldWidget.course ||
         semester != oldWidget.semester ||
         startPeriod != oldWidget.startPeriod ||
-        endPeriod != oldWidget.endPeriod;
+        endPeriod != oldWidget.endPeriod ||
+        latestNote != oldWidget.latestNote;
   }
 
   @override
@@ -129,6 +144,8 @@ class CourseClassDetailsModel extends InheritedModel<CourseClassDetailsAspect> {
         CourseClassDetailsAspect.startPeriod =>
           startPeriod != oldWidget.startPeriod,
         CourseClassDetailsAspect.endPeriod => endPeriod != oldWidget.endPeriod,
+        CourseClassDetailsAspect.latestNote =>
+          latestNote != oldWidget.latestNote,
         CourseClassDetailsAspect.course => course != oldWidget.course,
         CourseClassDetailsAspect.semester => semester != oldWidget.semester,
       },

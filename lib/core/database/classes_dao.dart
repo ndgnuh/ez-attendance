@@ -124,6 +124,23 @@ extension CourseClassesDao on AppDatabase {
     return stmt;
   }
 
+  /// Get the progress note of the latest session of the course class with
+  /// [courseClassId], skipping sessions with an empty note.
+  ///
+  /// Sessions are sorted by [Session.startTime], newest first. The query has
+  /// no result if no session has a note.
+  Selectable<String> getLatestProgressNote({required int courseClassId}) {
+    final stmt = select(session);
+    stmt.where(
+      (r) =>
+          r.courseClassId.equals(courseClassId) &
+          r.progressNote.equals("").not(),
+    );
+    stmt.orderBy([(r) => OrderingTerm.desc(r.startTime)]);
+    stmt.limit(1);
+    return stmt.map((r) => r.progressNote);
+  }
+
   /// Get list of student and the attendance status for a single attendance session
   /// Returns selection query of tuples of type [(StudentData, AttendanceStatus)]
   Selectable<(StudentData, AttendanceStatus)> getAttendanceSessionRecords({
@@ -305,4 +322,3 @@ extension CourseClassesDao on AppDatabase {
   //   final stmt = select(attendance);
   // }
 }
-

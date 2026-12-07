@@ -130,12 +130,7 @@ class _GeneralInfoTab extends StatelessWidget {
         trailing: Icon(Symbols.chevron_forward),
         onTap: () => router.toAttendanceSessionListPage(id),
       ),
-      ListTile(
-        title: Text("Tiến độ hiện tại"),
-        subtitle: Text("Tiến độ"),
-        trailing: Icon(Symbols.schedule),
-        onTap: () => {},
-      ),
+      LatestNoteTile(),
     ];
 
     final exportZone = [

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/database_service.dart';
 import '../../core/enums.dart';
+import '../../states/course_classes.dart';
 import 'page_model.dart';
 
 /// Loads the course class of the course class details page and exposes it to
@@ -85,13 +86,16 @@ class CourseClassDetailsPageScopeState
   Widget build(BuildContext context) {
     final dataAsync = ref.watch(_pageDataProvider(widget.courseClassId));
     switch (dataAsync) {
-      case AsyncData(:final value):
+      // Keeps showing the previous data while the provider reloads, e.g.
+      // when the latest note changes.
+      case AsyncValue(value: final value?):
         return CourseClassDetailsModel(
           courseClass: value.courseClass,
           course: value.course,
           semester: value.semester,
           startPeriod: value.startPeriod,
           endPeriod: value.endPeriod,
+          latestNote: value.latestNote,
           child: widget.child,
         );
       case AsyncError(:final error, :final stackTrace):
@@ -113,15 +117,19 @@ typedef _PageData =
       SemesterData semester,
       PeriodData? startPeriod,
       PeriodData? endPeriod,
+      String? latestNote,
     });
 
 /// Watches the course class with the given id, along with its course,
-/// semester, start period and end period.
+/// semester, start period, end period and latest progress note.
 final _pageDataProvider = StreamProvider.family<_PageData, int>((
   ref,
   courseClassId,
 ) async* {
   final db = await ref.watch(databaseProvider.future);
+  final latestNote = await ref.watch(
+    latestNoteProvider(courseClassId).future,
+  );
   final startP = db.alias(db.period, "start_period");
   final endP = db.alias(db.period, "end_period");
 
@@ -143,6 +151,7 @@ final _pageDataProvider = StreamProvider.family<_PageData, int>((
       semester: r.readTable(db.semester),
       startPeriod: r.readTableOrNull(startP),
       endPeriod: r.readTableOrNull(endP),
+      latestNote: latestNote,
     ),
   );
   yield* mapped.watchSingle();
