@@ -85,26 +85,35 @@ class CourseClassDetailsPageScopeState
     );
   }
 
+  /// Builds the attendance file of the course class.
+  ///
+  /// The provider is listened to until the file is built: a provider that is
+  /// only read is paused, so the file would never be built.
+  Future<NamedFile> _buildAttendanceFile() async {
+    final subscription = ref.listenManual(
+      classAttendanceXlsxProvider(widget.courseClassId).future,
+      (_, _) {},
+    );
+    try {
+      return await subscription.read();
+    } finally {
+      subscription.close();
+    }
+  }
+
   /// Asks where to save the attendance file of the course class, then saves
   /// it there.
   Future<void> saveAttendanceFile() async {
-    print(13);
-    final file = await ref.read(
-      classAttendanceXlsxProvider(widget.courseClassId).future,
-    );
-    print(13);
+    final file = await _buildAttendanceFile();
     await FilePicker.saveFile(
       bytes: file.bytes,
       fileName: file.path,
     );
-    print(13);
   }
 
   /// Shares the attendance file of the course class.
   Future<void> shareAttendanceFile() async {
-    final file = await ref.read(
-      classAttendanceXlsxProvider(widget.courseClassId).future,
-    );
+    final file = await _buildAttendanceFile();
     final shareParams = ShareParams(
       fileNameOverrides: [file.path],
       files: [
