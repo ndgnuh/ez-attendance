@@ -4,6 +4,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../features/attendance/attendance.dart';
 import '../pages/course_class_details/page.dart';
+import '../pages/draft/page.dart';
 import '../pages/course_class_students/page.dart';
 import '../pages/session_progress_note/page.dart';
 import '../features/composite_screens/composite_screens.dart';
@@ -80,6 +81,8 @@ class AppRouter {
   Future toRealHomePage() => simpleTo(HomePage(), replace: true);
 
   Future toSettingsPage() => simpleTo(SettingsPage());
+
+  Future toDraftPage() => simpleTo(const DraftPage());
 
   Future toStudentSearchPage() => simpleTo(StudentSearchScreen());
 }

@@ -77,6 +77,11 @@ class _SettingsTab extends StatelessWidget {
                   router.toInitialSetupPage();
                 },
               ),
+              ListTile(
+                title: Text("Trang nháp"),
+                subtitle: Text("Thử nghiệm giao diện"),
+                onTap: () => router.toDraftPage(),
+              ),
             ],
           ),
         ],
