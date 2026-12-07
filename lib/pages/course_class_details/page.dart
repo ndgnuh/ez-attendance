@@ -3,180 +3,143 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/router.dart';
-import '../../design.dart';
-import 'widgets.dart';
-import '../../features/course_class_management/presentation/widgets/export_button.dart';
-import 'page_model.dart';
 import 'page_scope.dart';
+import 'widgets.dart';
 
-class CourseClassDeleteButton extends StatelessWidget {
-  final Function(BuildContext, VoidCallback) builder;
-  final int courseClassId;
-
-  const CourseClassDeleteButton({
-    super.key,
-    required this.builder,
-    required this.courseClassId,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final navigator = Navigator.of(context);
-    callback() async {
-      final scope = CourseClassDetailsPageScope.of(context);
-
-      // Last confirmation
-      final ok = await showDialog(
-        context: context,
-        builder:
-            (context) => AlertDialog(
-              title: Text("Xóa lớp?"),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(context, false),
-                  child: Text("Hủy"),
-                ),
-                TextButton(
-                  onPressed: () => Navigator.pop(context, true),
-                  child: Text(
-                    "Xóa",
-                    style: TextStyle(color: Colors.redAccent),
-                  ),
-                ),
-              ],
-            ),
-      );
-
-      // User does not confirm
-      if (ok != true) {
-        return;
-      }
-
-      await scope.deleteCourseClass();
-      navigator.pop();
-    }
-
-    return builder(context, callback);
-  }
-}
-
+/// Shows the details of the course class with [id].
 class CourseClassDetailsPage extends StatelessWidget {
-  static final tabs = [
-    const Tab(text: 'Thông tin chung'),
-    const Tab(text: 'Danh sách lớp'),
-    const Tab(text: 'Buổi điểm danh'),
-  ];
   final int id;
 
   const CourseClassDetailsPage({super.key, required this.id});
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Thông tin lớp'),
-      ),
-      body: CourseClassDetailsPageScope(
-        courseClassId: id,
-        child: SingleChildScrollView(
-          child: _GeneralInfoTab(id: id),
+    final router = AppRouter(context);
+    return CourseClassDetailsPageScope(
+      courseClassId: id,
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('Thông tin lớp'),
+          actions: const [_MoreMenu()],
+        ),
+        body: SingleChildScrollView(
+          padding: EdgeInsets.all(context.gutter),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: context.gutter,
+            children: [
+              const CourseClassHeader(),
+              Row(
+                spacing: context.gutter,
+                children: [
+                  Expanded(
+                    child: NavigationCard(
+                      icon: Symbols.group,
+                      label: "Danh sách lớp",
+                      onTap: () => router.toCourseClassStudentList(id),
+                    ),
+                  ),
+                  Expanded(
+                    child: NavigationCard(
+                      icon: Symbols.how_to_reg,
+                      label: "Điểm danh",
+                      onTap: () => router.toAttendanceSessionListPage(id),
+                    ),
+                  ),
+                ],
+              ),
+              const SectionTitle("Thời gian biểu"),
+              const ScheduleCard(),
+              const SectionTitle("Tiến độ gần nhất"),
+              const LatestNoteCard(),
+            ],
+          ),
         ),
       ),
-      // body: TabBarView(
-      //   children: [
-      //     _GeneralInfoTab(id: id),
-      //     _ClassStudentsTab(id: id),
-      //     _GeneralInfoTab(id: id),
-      //   ],
-      // ),
     );
   }
 }
 
-class _GeneralInfoTab extends StatelessWidget {
-  final int id;
-  const _GeneralInfoTab({required this.id});
+/// The actions of the ⋮ menu.
+enum _MenuAction { save, share, delete }
+
+/// The rarely used actions: saving, sharing and deleting the course class.
+class _MoreMenu extends StatelessWidget {
+  const _MoreMenu();
 
   @override
   Widget build(BuildContext context) {
-    final classCode = CourseClassDetailsModel.classCodeOf(context);
-    final course = CourseClassDetailsModel.courseOf(context);
-    final semester = CourseClassDetailsModel.semesterOf(context);
-
-    final router = AppRouter(context);
-
-    final generalInfo = [
-      ListTile(
-        title: Text("Mã lớp"),
-        subtitle: Text(classCode),
-      ),
-      ListTile(
-        title: Text("Học phần"),
-        subtitle: Text('${course.id} - ${course.name}'),
-      ),
-      ListTile(
-        title: Text("Học kỳ"),
-        subtitle: Text(semester.name),
-      ),
-      ListTile(
-        title: Text("Danh sách lớp"),
-        subtitle: Text("Tới trang danh sách lớp"),
-        trailing: Icon(Symbols.chevron_forward),
-        onTap: () => router.toCourseClassStudentList(id),
-      ),
-      ListTile(
-        title: Text("Điểm danh"),
-        subtitle: Text("Danh sách buổi điểm danh"),
-        trailing: Icon(Symbols.chevron_forward),
-        onTap: () => router.toAttendanceSessionListPage(id),
-      ),
-      LatestNoteTile(),
-    ];
-
-    final exportZone = [
-      ExportClassAttendanceButton(courseClassId: id),
-      ShareClassAttendanceButton(courseClassId: id),
-    ];
-
-    final scheduleInfo = [
-      LocationEditTile(),
-      DayOfWeekTile(),
-      PeriodTile(isStartPeriod: true),
-      PeriodTile(isStartPeriod: false),
-    ];
-
-    final dangerZone = [
-      CourseClassDeleteButton(
-        courseClassId: id,
-        builder: (context, onPress) {
-          return ListTile(
-            title: Text("Xóa lớp", style: TextStyle(color: Colors.red)),
-            onTap: onPress,
-          );
-        },
-      ),
-    ];
-
-    return SingleChildScrollView(
-      padding: EdgeInsets.all(context.gutter),
-      child: Column(
-        spacing: context.gutter,
-        children: [
-          CardSection(
-            title: "Thông tin chung",
-            children: generalInfo,
-          ),
-          CardSection(title: "Thời gian biểu", children: scheduleInfo),
-          CardSection(
-            title: "Ngoại vi",
-            children: exportZone,
-          ),
-          CardSection(
-            title: "Vùng nguy hiểm",
-            children: dangerZone,
-          ),
-        ],
-      ),
+    final error = Theme.of(context).colorScheme.error;
+    return PopupMenuButton<_MenuAction>(
+      onSelected: (action) {
+        final scope = CourseClassDetailsPageScope.of(context);
+        switch (action) {
+          case _MenuAction.save:
+            scope.saveAttendanceFile();
+          case _MenuAction.share:
+            scope.shareAttendanceFile();
+          case _MenuAction.delete:
+            _confirmAndDelete(context);
+        }
+      },
+      itemBuilder:
+          (context) => [
+            const PopupMenuItem(
+              value: _MenuAction.save,
+              child: ListTile(
+                leading: Icon(Symbols.download),
+                title: Text("Lưu điểm danh"),
+              ),
+            ),
+            const PopupMenuItem(
+              value: _MenuAction.share,
+              child: ListTile(
+                leading: Icon(Symbols.share),
+                title: Text("Chia sẻ điểm danh"),
+              ),
+            ),
+            PopupMenuItem(
+              value: _MenuAction.delete,
+              child: ListTile(
+                leading: Icon(Symbols.delete, color: error),
+                title: Text("Xóa lớp", style: TextStyle(color: error)),
+              ),
+            ),
+          ],
     );
   }
+}
+
+/// Asks the user to confirm, then deletes the course class and leaves the
+/// page.
+Future<void> _confirmAndDelete(BuildContext context) async {
+  final scope = CourseClassDetailsPageScope.of(context);
+  final navigator = Navigator.of(context);
+
+  // Last confirmation
+  final ok = await showDialog(
+    context: context,
+    builder:
+        (context) => AlertDialog(
+          title: Text("Xóa lớp?"),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text("Hủy"),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: Text("Xóa", style: TextStyle(color: Colors.redAccent)),
+            ),
+          ],
+        ),
+  );
+
+  // User does not confirm
+  if (ok != true) {
+    return;
+  }
+
+  await scope.deleteCourseClass();
+  navigator.pop();
 }

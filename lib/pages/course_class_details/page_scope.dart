@@ -1,10 +1,13 @@
 import 'package:drift/drift.dart' show innerJoin, leftOuterJoin;
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../core/database_service.dart';
 import '../../core/enums.dart';
+import '../../features/course_class_management/domain/export_logic.dart';
 import '../../states/course_classes.dart';
 import 'page_model.dart';
 
@@ -82,6 +85,37 @@ class CourseClassDetailsPageScopeState
     );
   }
 
+  /// Asks where to save the attendance file of the course class, then saves
+  /// it there.
+  Future<void> saveAttendanceFile() async {
+    final file = await ref.read(
+      classAttendanceXlsxProvider(widget.courseClassId).future,
+    );
+    await FilePicker.saveFile(
+      bytes: file.bytes,
+      fileName: file.path,
+    );
+  }
+
+  /// Shares the attendance file of the course class.
+  Future<void> shareAttendanceFile() async {
+    final file = await ref.read(
+      classAttendanceXlsxProvider(widget.courseClassId).future,
+    );
+    final shareParams = ShareParams(
+      fileNameOverrides: [file.path],
+      files: [
+        XFile.fromData(
+          file.bytes,
+          name: file.path,
+          mimeType:
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        ),
+      ],
+    );
+    await SharePlus.instance.share(shareParams);
+  }
+
   @override
   Widget build(BuildContext context) {
     final dataAsync = ref.watch(_pageDataProvider(widget.courseClassId));
@@ -102,9 +136,15 @@ class CourseClassDetailsPageScopeState
         if (kDebugMode) {
           print(stackTrace);
         }
-        return Center(child: ErrorWidget(error));
+        return Scaffold(
+          appBar: AppBar(),
+          body: Center(child: ErrorWidget(error)),
+        );
       default:
-        return const Center(child: CircularProgressIndicator());
+        return Scaffold(
+          appBar: AppBar(),
+          body: const Center(child: CircularProgressIndicator()),
+        );
     }
   }
 }
